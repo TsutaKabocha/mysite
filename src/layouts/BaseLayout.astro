@@ -7,12 +7,14 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  ogImage?: string;
 }
 
 const {
   title,
   description = "月ごとの日記をまとめて記録するサイトです。",
   noindex = false,
+  ogImage,
 } = Astro.props;
 const siteName = "Tsuta Kabocha";
 const pageTitle = title === siteName ? title : `${title} | ${siteName}`;
@@ -56,6 +58,11 @@ const diaryHref = latestDiaryEntry ? `/diary/${latestDiaryEntry.id}/` : "/";
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{pageTitle}</title>
     <link
@@ -68,7 +75,7 @@ const diaryHref = latestDiaryEntry ? `/diary/${latestDiaryEntry.id}/` : "/";
       crossorigin
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Roboto:wght@400;700&display=swap"
       rel="stylesheet"
     />
     <ClientRouter />
@@ -140,6 +147,17 @@ const diaryHref = latestDiaryEntry ? `/diary/${latestDiaryEntry.id}/` : "/";
         </li>
       </ul>
     </nav>
+
+    <div class="search-modal" id="search-modal" hidden>
+      <div class="search-modal__backdrop" id="search-backdrop"></div>
+      <div class="search-modal__content">
+        <div class="search-modal__header">
+          <span class="search-modal__title">検索</span>
+          <button type="button" class="search-modal__close" id="search-close-btn" aria-label="閉じる">&times;</button>
+        </div>
+        <div id="search-container"></div>
+      </div>
+    </div>
 
     <main class="site-main">
       <slot />
@@ -366,6 +384,159 @@ const diaryHref = latestDiaryEntry ? `/diary/${latestDiaryEntry.id}/` : "/";
 
       [data-theme="dark"] .nav-drawer__link[aria-current="page"] {
         color: var(--color-primary-bright);
+      }
+
+      .search-open-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--ncom-color-txt);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .search-open-btn:hover {
+        color: var(--color-primary-dark);
+      }
+
+      [data-theme="dark"] .search-open-btn:hover {
+        color: var(--color-primary-bright);
+      }
+
+      .search-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 10vh;
+      }
+
+      .search-modal[hidden] {
+        display: none;
+      }
+
+      .search-modal__backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .search-modal__content {
+        position: relative;
+        width: min(560px, 90vw);
+        max-height: 70vh;
+        overflow-y: auto;
+        background: var(--color-bg);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        padding: 20px;
+      }
+
+      .search-modal__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .search-modal__title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ncom-color-heading);
+      }
+
+      .search-modal__close {
+        border: none;
+        background: none;
+        font-size: 24px;
+        color: var(--ncom-color-txt-sub);
+        cursor: pointer;
+        padding: 0 4px;
+        line-height: 1;
+      }
+
+      :global(.pagefind-input) {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid var(--color-border);
+        border-radius: 8px;
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-size: 15px;
+        font-family: var(--ncom-ff-ja);
+        outline: none;
+        transition: border-color 0.15s;
+      }
+
+      :global(.pagefind-input):focus {
+        border-color: var(--color-primary);
+      }
+
+      :global(.pagefind-results) {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      :global(.pagefind-result) {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        text-decoration: none !important;
+        color: var(--color-text) !important;
+        transition: background-color 0.1s;
+      }
+
+      :global(.pagefind-result):hover {
+        background: var(--ncom-bg-surface-100);
+      }
+
+      :global(.pagefind-result__title) {
+        display: block;
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--color-primary) !important;
+      }
+
+      :global(.pagefind-result__excerpt) {
+        display: -webkit-box;
+        font-size: 13px;
+        color: var(--ncom-color-txt-sub) !important;
+        line-height: 1.6;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      :global(.pagefind-result__excerpt mark) {
+        background: rgba(0, 167, 40, 0.15);
+        color: var(--ncom-color-txt) !important;
+        font-weight: 500;
+        border-radius: 2px;
+        padding: 0 2px;
+      }
+
+      :global([data-theme="dark"] .pagefind-result__excerpt mark) {
+        background: rgba(0, 167, 40, 0.25);
+        color: #e0e0e0 !important;
+      }
+
+      :global(.pagefind-no-results),
+      :global(.pagefind-error) {
+        font-size: 14px;
+        color: var(--ncom-color-txt-sub);
+        text-align: center;
+        padding: 16px 0;
       }
 
       .site-main {
@@ -724,6 +895,139 @@ const diaryHref = latestDiaryEntry ? `/diary/${latestDiaryEntry.id}/` : "/";
       // ページ遷移が始まったらドロワーは閉じておく
       document.addEventListener("astro:before-preparation", () => {
         if (drawerIsOpen) closeDrawer();
+      });
+    </script>
+
+    <script is:inline>
+      var searchInitialized = false;
+
+      function openSearch() {
+        const modal = document.getElementById("search-modal");
+        if (!modal) return;
+        modal.hidden = false;
+        if (!searchInitialized) {
+          initPagefind();
+        }
+        setTimeout(function() {
+          var input = modal.querySelector("input");
+          if (input) input.focus();
+        }, 50);
+      }
+
+      function closeSearch() {
+        const modal = document.getElementById("search-modal");
+        if (!modal) return;
+        modal.hidden = true;
+      }
+
+      async function initPagefind() {
+        searchInitialized = true;
+        const container = document.getElementById("search-container");
+        if (!container) return;
+        try {
+          const pagefind = await import(
+            /* @vite-ignore */ "/pagefind/pagefind.js"
+          );
+          await pagefind.init();
+          container.innerHTML =
+            '<input type="text" id="pagefind-input" class="pagefind-input" placeholder="キーワードを入力…" autocomplete="off"><div id="pagefind-results" class="pagefind-results"></div>';
+          var input = document.getElementById("pagefind-input");
+          var resultsEl = document.getElementById("pagefind-results");
+          var debounceTimer;
+          function stripHtml(html) {
+            var d = document.createElement("div");
+            d.innerHTML = html;
+            return d.textContent || "";
+          }
+          function fmtMonth(url) {
+            var m = url.match(/\/diary\/(\d{4})-(\d{2})/);
+            return m ? m[1] + "." + parseInt(m[2], 10) : url;
+          }
+          function fmtDate(monthLabel, heading) {
+            if (!heading) return monthLabel;
+            var d = heading.match(/(\d+)月(\d+)日/);
+            if (d) return monthLabel + "." + d[2];
+            return monthLabel + " · " + heading;
+          }
+          input.addEventListener("input", function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(async function() {
+              var query = input.value.trim();
+              if (!query) { resultsEl.innerHTML = ""; return; }
+              var search = await pagefind.search(query);
+              var allData = await Promise.all(
+                search.results.slice(0, 20).map(function(r) { return r.data(); })
+              );
+              var items = [];
+              allData.forEach(function(r) {
+                var ml = fmtMonth(r.url);
+                var subs = r.sub_results && r.sub_results.length > 0
+                  ? r.sub_results
+                  : [{ url: r.url, title: "", excerpt: r.excerpt }];
+                subs.forEach(function(sub) {
+                  if (!sub.excerpt) return;
+                  if (!stripHtml(sub.excerpt).includes(query)) return;
+                  var t = fmtDate(ml, sub.title);
+                  items.push({ url: sub.url, title: t, excerpt: sub.excerpt });
+                });
+              });
+              if (items.length === 0) {
+                resultsEl.innerHTML =
+                  '<p class="pagefind-no-results">見つかりませんでした</p>';
+                return;
+              }
+              resultsEl.innerHTML = items.slice(0, 10)
+                .map(function(item) {
+                  return '<a href="' + item.url + '" class="pagefind-result"><span class="pagefind-result__title">' + item.title + '</span><span class="pagefind-result__excerpt">' + item.excerpt + '</span></a>';
+                })
+                .join("");
+            }, 200);
+          });
+        } catch {
+          container.innerHTML =
+            '<p class="pagefind-error">検索の読み込みに失敗しました。ビルド後にお試しください。</p>';
+        }
+      }
+
+      document.addEventListener("click", function(e) {
+        var target = e.target;
+        if (!target) return;
+        if (target.closest(".search-open-btn")) {
+          openSearch();
+          return;
+        }
+        if (
+          target.id === "search-backdrop" ||
+          target.id === "search-close-btn"
+        ) {
+          closeSearch();
+          return;
+        }
+        if (target.closest(".pagefind-result")) {
+          closeSearch();
+        }
+      });
+
+      document.addEventListener("keydown", function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+          e.preventDefault();
+          var modal = document.getElementById("search-modal");
+          if (modal && modal.hidden) {
+            openSearch();
+          } else {
+            closeSearch();
+          }
+        }
+        if (e.key === "Escape") {
+          var modal2 = document.getElementById("search-modal");
+          if (modal2 && !modal2.hidden) {
+            closeSearch();
+          }
+        }
+      });
+
+      document.addEventListener("astro:page-load", function() {
+        searchInitialized = false;
       });
     </script>
 

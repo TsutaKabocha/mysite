@@ -214,6 +214,7 @@ export interface DiaryGroup {
   heading: string;
   bodies: string[];
   sortKey: number;
+  id: string;
 }
 
 // 見出し表示用に先頭の "YYYY年" だけを取り除く(保存されているMarkdown自体は変更せず、
@@ -222,8 +223,14 @@ function stripYearFromHeadingForDisplay(heading: string): string {
   return heading.replace(/^\d{4}年(?=\d)/, "");
 }
 
-// 見出しから月日を取り出してソートキーにする(例: "7月15日（予定）" → 715)
-// 月日を取り出せない見出しは元の出現順を保つため、十分大きい値に出現順を加算する
+function generateHeadingId(heading: string, appearanceOrder: number): string {
+  const match = heading.match(/(\d+)\s*月\s*(\d+)\s*日/);
+  if (match) {
+    return `${Number(match[1])}-${Number(match[2])}`;
+  }
+  return `entry-${appearanceOrder}`;
+}
+
 function extractDateKey(heading: string, appearanceOrder: number): number {
   const match = heading.match(/(\d+)\s*月\s*(\d+)\s*日/);
   if (!match) {
@@ -253,6 +260,7 @@ export function parseDiaryEntries(raw: string): DiaryGroup[] {
         heading: stripYearFromHeadingForDisplay(currentHeading),
         bodies: [],
         sortKey: extractDateKey(currentHeading, order.length),
+        id: generateHeadingId(currentHeading, order.length),
       };
       groups.set(currentHeading, group);
       order.push(currentHeading);

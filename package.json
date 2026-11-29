@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && npx pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -15,12 +15,15 @@
     "@astrojs/netlify": "^8.1.2",
     "@aws-sdk/client-s3": "^3.1087.0",
     "@aws-sdk/s3-request-presigner": "^3.1087.0",
+    "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.0.9",
     "marked": "^18.0.6",
+    "satori": "^0.63.2",
     "three": "^0.185.1"
   },
   "devDependencies": {
     "@netlify/functions": "^5.3.0",
-    "@types/three": "^0.185.1"
+    "@types/three": "^0.185.1",
+    "pagefind": "^1.6.0"
   }
 }
